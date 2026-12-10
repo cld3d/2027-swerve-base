@@ -7,6 +7,13 @@ import org.wpilib.driverstation.Gamepad;
 import org.wpilib.command2.Command;
 import org.wpilib.command2.RunCommand;
 import frc.robot.generated.SwerveConstants;
+import org.wpilib.networktables.NetworkTable;
+import org.wpilib.networktables.NetworkTableInstance;
+import org.wpilib.tunable.TunableDouble;
+import org.wpilib.tunable.Tunables;
+
+import com.pathplanner.lib.auto.AutoBuilder;
+import com.pathplanner.lib.config.RobotConfig; 
 
 public class RobotContainer {
 
@@ -29,6 +36,7 @@ public class RobotContainer {
   private final SlewRateLimiter m_ySlewLimiter = new SlewRateLimiter(20);
   private final SlewRateLimiter m_rotSlewLimiter = new SlewRateLimiter(20);
 
+
   public RobotContainer() {
     configureBindings();
     configureDefaultCommands();
@@ -39,6 +47,11 @@ public class RobotContainer {
     // new JoystickButton(m_controller, XboxController.Button.kA.value)
     //     .whileTrue(new SomeCommand(m_swerve));
   }
+
+  private final TunableDouble manXSpeed = Tunables.addDouble("Man DT X Speed", 0.0);
+  private final TunableDouble manYSpeed = Tunables.addDouble("Man DT Y Speed", 0.0);
+  private final TunableDouble manRotSpeed = Tunables.addDouble("Man DT ROT Speed", 0.0);
+
 
   private void configureDefaultCommands() {
     // Default drive command: run every scheduler cycle in teleop
@@ -61,16 +74,29 @@ public class RobotContainer {
               // positive value when we pull to the left (remember, CCW is positive in
               // mathematics). Xbox controllers return positive values when you pull to
               // the right by default.
-              final var rot =
-                  -m_rotSlewLimiter.calculate(
+              final var rot = -m_rotSlewLimiter.calculate(
                           MathUtil.applyDeadband(m_controller.getRightX(), 0.05))
                       * Drivetrain.kMaxAngularSpeed;
 
               // Command the drivetrain. 0.02 is the nominal TimedRobot loop period (20 ms).
-              m_swerve.drive(xSpeed, ySpeed, rot, true, 0.02);
+              m_swerve.drive(manXSpeed.get(), manYSpeed.get(), manRotSpeed.get(), true, 0.02);
+//              m_swerve.drive(xSpeed, ySpeed, rot, true, 0.02);
+
               // m_simSwerve.drive(xSpeed, ySpeed, rot, true, 0.02);
             },
             m_swerve));
+  }
+
+  private double tempSetAngle(){
+    if (m_controller.getDpadDownButton()){
+      return 0;
+    } else if (m_controller.getDpadRightButton()){
+      return 90;
+    } else if (m_controller.getDpadUpButton()){
+      return 180;
+    } else {
+      return 270;
+    }
   }
 
   /** Replace this with your real autonomous routine later. */

@@ -5,6 +5,8 @@
 package frc.robot;
 
 import com.thrifty.nova.*;
+import com.pathplanner.lib.auto.AutoBuilder;
+import com.pathplanner.lib.config.RobotConfig;
 import com.thrifty.core.MotorConfigBatch;
 import com.thrifty.core.MotorControl;
 import com.thrifty.core.Motor.AbsoluteEncoderType;
@@ -16,7 +18,6 @@ import com.thrifty.core.Motor.Slot;
 import static com.thrifty.core.CANDeviceConfig.factoryReset;
 import static com.thrifty.core.MotorConfig.*;
 
-
 import org.wpilib.math.controller.PIDController;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.kinematics.SwerveModulePosition;
@@ -25,6 +26,9 @@ import org.wpilib.math.kinematics.SwerveModuleVelocity;
 import org.wpilib.hardware.rotation.AnalogEncoder;
 import org.wpilib.networktables.NetworkTable;
 import org.wpilib.networktables.NetworkTableInstance;
+import org.wpilib.tunable.TunableDouble;
+import org.wpilib.tunable.Tunables;
+
 import frc.robot.generated.SwerveConstants;
 import frc.robot.generated.SwerveConstants.ModuleConstants;
 
@@ -50,7 +54,8 @@ public class SwerveModule {
     private final boolean m_azimuthEncoderInverted;
 
     // PID controller for Thrifty encoder (RIO-side control)
-    private final PIDController m_turningPID = new PIDController(0.5, 0.0, 0.05);
+    private PIDController m_turningPID = new PIDController(0.2, 0.0, 0.0);
+
     private Rotation2d m_desiredAngle = new Rotation2d();
 
     // (removed unused m_hasCheckedSavedOffset flag)
@@ -95,22 +100,23 @@ public class SwerveModule {
         // m_driveMotor.factoryReset();
 
         // Configure drive PID and feedforward
-        // PID tuned for rotation units instead of ticks (scaled up by NEO_ENCODER_TICKS_PER_REV = 42)
+        // PID tuned for rotation units instead of ticks (scaled up by
+        // NEO_ENCODER_TICKS_PER_REV = 42)
 
         // Set feedforward based on mechanism characteristics:
         // FF = 1.0 / maxRevPerSec (for velocity control in rotations/sec)
         double estimatedMaxMps = SwerveConstants.TOP_SPEED_METERS_PER_SEC;
-        double maxRevPerSec = estimatedMaxMps / (SwerveConstants.WHEEL_DIAMETER_METERS * Math.PI / SwerveConstants.DRIVE_GEAR_RATIO);
+        double maxRevPerSec = estimatedMaxMps
+                / (SwerveConstants.WHEEL_DIAMETER_METERS * Math.PI / SwerveConstants.DRIVE_GEAR_RATIO);
 
         m_driveMotor.configure(factoryReset());
 
         m_driveMotor.configure(
-            // factoryReset(),
-            brakeMode(true),
-            pid0(0.00042, 0.0, 0, 0.003, 0, 0),
-            useSlot(Slot.SLOT0),
-            direction(Direction.fromInverted(m_driveInverted))
-        );
+                // factoryReset(),
+                brakeMode(true),
+                pid0(0.00042, 0.0, 0, 0.003, 0, 0),
+                useSlot(Slot.SLOT0),
+                direction(Direction.fromInverted(m_driveInverted)));
     }
 
     /**
@@ -124,40 +130,36 @@ public class SwerveModule {
 
         // Create a config batch
         MotorConfigBatch configs = new MotorConfigBatch(
-            // factoryReset(),
-            useSlot(Slot.SLOT0),
-            absWrapping(true),
-            absoluteDirection(Direction.fromInverted(m_azimuthEncoderInverted)),
-            brakeMode(true)
-        );
+                // factoryReset(),
+                useSlot(Slot.SLOT0),
+                absWrapping(true),
+                absoluteDirection(Direction.fromInverted(m_azimuthEncoderInverted)),
+                brakeMode(true));
 
         switch (ModuleConstants.ENCODER_SELECTED) {
             case REDUX_ENCODER:
                 // Set REDUX encoder and appropriate PID values
                 configs.add(
-                    feedbackSensor(FeedbackSensorType.ABS),
-                    absoluteEncoderType(AbsoluteEncoderType.REDUX_ENCODER),
-                    pid0(0.0336, 0, 0.00042, 0, 0, 0)
-                    );
-            
+                        feedbackSensor(FeedbackSensorType.ABS),
+                        absoluteEncoderType(AbsoluteEncoderType.REDUX_ENCODER),
+                        pid0(0.0336, 0, 0.00042, 0, 0, 0));
+
                 break;
 
             case SRX_MAG_ENCODER:
                 // Set SRX_MAG encoder and appropriate PID values
                 configs.add(
-                    feedbackSensor(FeedbackSensorType.ABS),
-                    absoluteEncoderType(AbsoluteEncoderType.SRX_MAG_ENCODER),
-                    pid0(0.0336, 0, 0.00126, 0, 0, 0)
-                );
+                        feedbackSensor(FeedbackSensorType.ABS),
+                        absoluteEncoderType(AbsoluteEncoderType.SRX_MAG_ENCODER),
+                        pid0(0.0336, 0, 0.00126, 0, 0, 0));
                 break;
 
             case REV_ENCODER:
-                // 
+                //
                 configs.add(
-                    feedbackSensor(FeedbackSensorType.ABS),
-                    absoluteEncoderType(AbsoluteEncoderType.REV_ENCODER),
-                    pid0(0.0336, 0, 0.00126, 0, 0, 0)
-                );
+                        feedbackSensor(FeedbackSensorType.ABS),
+                        absoluteEncoderType(AbsoluteEncoderType.REV_ENCODER),
+                        pid0(0.0336, 0, 0.00126, 0, 0, 0));
 
                 break;
 
@@ -167,11 +169,10 @@ public class SwerveModule {
 
             case THRIFTY_10PIN_ENCODER:
                 configs.add(
-                    feedbackSensor(FeedbackSensorType.ABS),
-                    absoluteEncoderType(AbsoluteEncoderType.THRIFTY_10_PIN_ENCODER),
-                    // Last arg is allowable error (rotations); keep it at the azimuth deadband
-                    pid0(4, 0, 0.0001, 0, 0, SwerveConstants.AZIMUTH_DEADBAND_DEG / 360.0)
-                );
+                        feedbackSensor(FeedbackSensorType.ABS),
+                        absoluteEncoderType(AbsoluteEncoderType.THRIFTY_10_PIN_ENCODER),
+                        // Last arg is allowable error (rotations); keep it at the azimuth deadband
+                        pid0(4, 0, 0.0001, 0, 0, SwerveConstants.AZIMUTH_DEADBAND_DEG / 360.0));
 
                 break;
 
@@ -198,7 +199,7 @@ public class SwerveModule {
             // whatever is saved
             configs.add(absOffset(constantsOffset));
             System.out.println(m_moduleName + " Nova encoder set to constants: " +
-                        rotationsToDegrees(constantsOffset) + " degrees");
+                    rotationsToDegrees(constantsOffset) + " degrees");
 
             // Nova handles offset automatically, Java doesn't need to track it
             m_encoderOffsetTicks = 0;
@@ -232,15 +233,16 @@ public class SwerveModule {
      * Get current encoder position in rotations, accounting for offset
      */
     public double getEncoderPosition() {
-        if (ModuleConstants.ENCODER_SELECTED == SwerveConstants.EncoderType.THRIFTY_ABSOLUTE_ENCODER) {    
-                double raw = m_thriftyEncoder.get();
+        if (ModuleConstants.ENCODER_SELECTED == SwerveConstants.EncoderType.THRIFTY_ABSOLUTE_ENCODER) {
+            double raw = m_thriftyEncoder.get();
 
             // For THRIFTY_ABSOLUTE_ENCODER, use azimuthInverted to invert
             // sensor phase when required; otherwise, motor controller manages this.
-            if( m_azimuthInverted ) {
+            if (m_azimuthInverted) {
                 raw = -raw;
             }
-            // Thrifty encoder: motor controller doesn't apply offset, so we do it in software
+            // Thrifty encoder: motor controller doesn't apply offset, so we do it in
+            // software
             double adjustedTicks = raw - m_encoderOffsetTicks;
             return ticksToRotations(adjustedTicks);
         } else {
@@ -253,7 +255,8 @@ public class SwerveModule {
      */
     public SwerveModuleVelocity getSwerveState() {
         double velocityRevPerSec = m_driveMotor.status().getIntVelocity();
-        double velocityMPS = velocityRevPerSec * (SwerveConstants.WHEEL_DIAMETER_METERS * Math.PI) / SwerveConstants.DRIVE_GEAR_RATIO;
+        double velocityMPS = velocityRevPerSec * (SwerveConstants.WHEEL_DIAMETER_METERS * Math.PI)
+                / SwerveConstants.DRIVE_GEAR_RATIO;
         return new SwerveModuleVelocity(velocityMPS, Rotation2d.fromRotations(getEncoderPosition()));
     }
 
@@ -262,7 +265,8 @@ public class SwerveModule {
      */
     public SwerveModulePosition getSwervePosition() {
         double positionRotations = m_driveMotor.status().getIntPosition();
-        double positionMeters = positionRotations * (SwerveConstants.WHEEL_DIAMETER_METERS * Math.PI) / SwerveConstants.DRIVE_GEAR_RATIO;
+        double positionMeters = positionRotations * (SwerveConstants.WHEEL_DIAMETER_METERS * Math.PI)
+                / SwerveConstants.DRIVE_GEAR_RATIO;
         return new SwerveModulePosition(positionMeters, Rotation2d.fromRotations(getEncoderPosition()));
     }
 
@@ -279,7 +283,8 @@ public class SwerveModule {
         // desiredState = desiredState.optimize(currentAngle);
         desiredState = optimize(desiredState);
 
-        double targetRevPerSec = desiredState.velocity / (SwerveConstants.WHEEL_DIAMETER_METERS * Math.PI) * SwerveConstants.DRIVE_GEAR_RATIO;
+        double targetRevPerSec = desiredState.velocity / (SwerveConstants.WHEEL_DIAMETER_METERS * Math.PI)
+                * SwerveConstants.DRIVE_GEAR_RATIO;
         m_driveMotor.control(MotorControl.voltageVelocity(targetRevPerSec));
 
         m_desiredAngle = desiredState.angle;
@@ -308,18 +313,20 @@ public class SwerveModule {
             velocity = -velocity;
         }
 
-        if (desiredAz > 0.5) { desiredAz -= 1;}
+        if (desiredAz > 0.5) {
+            desiredAz -= 1;
+        }
 
-        return new SwerveModuleVelocity(velocity, Rotation2d.fromRotations(desiredAz) );
+        return new SwerveModuleVelocity(velocity, Rotation2d.fromRotations(desiredAz));
     }
 
     /**
      * Wraps rotations into the range [0, 1).
      *
      * Examples:
-     *  1.2  -> 0.2
-     * -0.1  -> 0.9
-     *  1.0  -> 0.0
+     * 1.2 -> 0.2
+     * -0.1 -> 0.9
+     * 1.0 -> 0.0
      */
     private static double wrapToOne(double rotations) {
         rotations %= 1.0;
@@ -345,9 +352,8 @@ public class SwerveModule {
      * Set azimuth motor to target angle in rotations
      */
     private void setAzimuthPosition(double targetRotations) {
-            m_azimuthMotor.control(MotorControl.voltagePosition(targetRotations));
-   }
-
+        m_azimuthMotor.control(MotorControl.voltagePosition(targetRotations));
+    }
 
     /**
      * Set current position as the new zero offset
@@ -409,13 +415,18 @@ public class SwerveModule {
             TABLE.getEntry(m_moduleName + " Java Offset (ticks)").setDouble(m_encoderOffsetTicks);
             TABLE.getEntry(m_moduleName + " Java Offset (deg)").setDouble(ticksToDegrees(m_encoderOffsetTicks));
         }
-        
+
         // Raw encoder readings from Nova (in rotations, 0-1 range)
-        TABLE.getEntry(m_moduleName + " Raw getPositionAbs (rotations)").setDouble(m_azimuthMotor.status().getAbsPosition());
-        TABLE.getEntry(m_moduleName + " Raw getPosition (rotations)").setDouble(m_azimuthMotor.status().getIntPosition());
-        // TABLE.getEntry(m_moduleName + " Raw getPositionInternal (rotations)").setDouble(m_azimuthMotor.status().getIntPosition());
-        // TABLE.getEntry(m_moduleName + " Raw as Ticks (x4096)").setDouble(m_azimuthMotor.status().getAbsPosition() * m_encoderTicksPerRevolution);
-        
+        TABLE.getEntry(m_moduleName + " Raw getPositionAbs (rotations)")
+                .setDouble(m_azimuthMotor.status().getAbsPosition());
+        TABLE.getEntry(m_moduleName + " Raw getPosition (rotations)")
+                .setDouble(m_azimuthMotor.status().getIntPosition());
+        // TABLE.getEntry(m_moduleName + " Raw getPositionInternal
+        // (rotations)").setDouble(m_azimuthMotor.status().getIntPosition());
+        // TABLE.getEntry(m_moduleName + " Raw as Ticks
+        // (x4096)").setDouble(m_azimuthMotor.status().getAbsPosition() *
+        // m_encoderTicksPerRevolution);
+
         // Display drive motor info
         TABLE.getEntry(m_moduleName + " Drive Velocity").setDouble(getSwerveState().velocity);
         TABLE.getEntry(m_moduleName + " Drive Position").setDouble(getSwervePosition().distance);
@@ -433,7 +444,7 @@ public class SwerveModule {
     private double ticksToRotations(double ticks) {
         return (ticks / m_encoderTicksPerRevolution);
     }
-    
+
     private double rotationsToDegrees(double rotations) {
         return rotations * 360;
     }

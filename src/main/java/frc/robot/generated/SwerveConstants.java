@@ -22,7 +22,7 @@ public final class SwerveConstants {
     // drive's forward frame. 0 disables coupling compensation.
     public static final double COUPLING_RATIO = 0.000000;
     // Module angle error left uncorrected so the azimuth does not hunt across lash.
-    public static final double AZIMUTH_DEADBAND_DEG = 5;
+    public static final double AZIMUTH_DEADBAND_DEG = 1.5;
 
     // Wheel specifications
     public static final double WHEEL_DIAMETER_INCHES = 4;
@@ -62,8 +62,8 @@ public final class SwerveConstants {
     public static final class ModuleConstants {
         // Front Left Module
         public static final int FRONT_LEFT_SWERVE_BUS_ID = 0; // Drive and Az motor need to be on same bus
-        public static final int FRONT_LEFT_DRIVE_MOTOR_ID = 8;
-        public static final int FRONT_LEFT_AZIMUTH_MOTOR_ID = 7;
+        public static final int FRONT_LEFT_DRIVE_MOTOR_ID = 7;//8
+        public static final int FRONT_LEFT_AZIMUTH_MOTOR_ID = 8;//7
         public static final int FRONT_LEFT_ENCODER_PORT = 0; // roboRIO/SystemCore analog input (Thrifty absolute encoder)
         public static final double FRONT_LEFT_ENCODER_OFFSET = 0.386475; // Encoder offset in ROTATIONS
         public static final boolean FRONT_LEFT_DRIVE_MOTOR_INVERTED = false;
@@ -75,8 +75,8 @@ public final class SwerveConstants {
         public static final int FRONT_RIGHT_DRIVE_MOTOR_ID = 2;
         public static final int FRONT_RIGHT_AZIMUTH_MOTOR_ID = 1;
         public static final int FRONT_RIGHT_ENCODER_PORT = 1; // roboRIO/SystemCore analog input (Thrifty absolute encoder)
-        public static final double FRONT_RIGHT_ENCODER_OFFSET = 0.387207; // Encoder offset in ROTATIONS
-        public static final boolean FRONT_RIGHT_DRIVE_MOTOR_INVERTED = false;
+        public static final double FRONT_RIGHT_ENCODER_OFFSET = 0.878693; // Encoder offset in ROTATIONS
+        public static final boolean FRONT_RIGHT_DRIVE_MOTOR_INVERTED = true; //-cf flip with dt retuning
         public static final boolean FRONT_RIGHT_AZIMUTH_MOTOR_INVERTED = false;
         public static final boolean FRONT_RIGHT_AZIMUTH_ENCODER_INVERTED = false;
         
@@ -85,7 +85,7 @@ public final class SwerveConstants {
         public static final int BACK_LEFT_DRIVE_MOTOR_ID = 6;
         public static final int BACK_LEFT_AZIMUTH_MOTOR_ID = 5;
         public static final int BACK_LEFT_ENCODER_PORT = 2; // roboRIO/SystemCore analog input (Thrifty absolute encoder)
-        public static final double BACK_LEFT_ENCODER_OFFSET = 0.074951; // Encoder offset in ROTATIONS
+        public static final double BACK_LEFT_ENCODER_OFFSET = 0.069395; // Encoder offset in ROTATIONS
         public static final boolean BACK_LEFT_DRIVE_MOTOR_INVERTED = false;
         public static final boolean BACK_LEFT_AZIMUTH_MOTOR_INVERTED = false;
         public static final boolean BACK_LEFT_AZIMUTH_ENCODER_INVERTED = false;
@@ -95,8 +95,8 @@ public final class SwerveConstants {
         public static final int BACK_RIGHT_DRIVE_MOTOR_ID = 4;
         public static final int BACK_RIGHT_AZIMUTH_MOTOR_ID = 3;
         public static final int BACK_RIGHT_ENCODER_PORT = 3; // roboRIO/SystemCore analog input (Thrifty absolute encoder)
-        public static final double BACK_RIGHT_ENCODER_OFFSET = 0.405273; // Encoder offset in ROTATIONS
-        public static final boolean BACK_RIGHT_DRIVE_MOTOR_INVERTED = false;
+        public static final double BACK_RIGHT_ENCODER_OFFSET = 0.894162; // Encoder offset in ROTATIONS
+        public static final boolean BACK_RIGHT_DRIVE_MOTOR_INVERTED = true; //-cf flip with dt retuning
         public static final boolean BACK_RIGHT_AZIMUTH_MOTOR_INVERTED = false;
         public static final boolean BACK_RIGHT_AZIMUTH_ENCODER_INVERTED = false;
         

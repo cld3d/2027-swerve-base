@@ -13,6 +13,10 @@ import org.wpilib.math.kinematics.SwerveModulePosition;
 // import org.wpilib.math.kinematics.SwerveModuleState;
 import org.wpilib.networktables.NetworkTable;
 import org.wpilib.networktables.NetworkTableInstance;
+
+import com.pathplanner.lib.auto.AutoBuilder;
+import com.pathplanner.lib.config.RobotConfig;
+
 import frc.robot.generated.SwerveConstants;
 import frc.robot.generated.SwerveConstants.ModuleConstants;
 
@@ -278,4 +282,14 @@ public class Drivetrain extends SubsystemBase {
             System.out.println("All modules stopped");
         }
     }
+
+    
+    // public void configPathPlanner() {
+    //     try {
+    //     var config = RobotConfig.fromGUISettings();
+
+    //     AutoBuilder.configure(()-> this.getPose(), resetOdometry(new Pose2d(0,0, new Rotation2d(0))), ()-> this.getChassisVelocities(), (speeds, feedforwards) -> drive(kMaxAngularSpeed, kMaxAngularSpeed, kMaxAngularSpeed, false, kMaxAngularSpeed),
+    //     null, config, null, null);
+    //     }
+    // }
 }
