@@ -1,21 +1,25 @@
 package frc.robot;
 
+import bline.commands.FollowPathV2;
+import bline.following.DriveType;
+import bline.path.Path;
 import org.wpilib.math.util.MathUtil;
+import org.wpilib.math.controller.PIDController;
 import org.wpilib.math.filter.SlewRateLimiter;
 import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.driverstation.DriverStationErrors;
 import org.wpilib.driverstation.Gamepad;
+import org.wpilib.driverstation.RobotState;
+import org.wpilib.framework.TimedRobot;
 import org.wpilib.command2.Command;
 import org.wpilib.command2.RunCommand;
 import frc.robot.generated.SwerveConstants;
-import org.wpilib.networktables.NetworkTable;
-import org.wpilib.networktables.NetworkTableInstance;
+import org.wpilib.tunable.Selectable;
 import org.wpilib.tunable.TunableDouble;
 import org.wpilib.tunable.Tunables;
 
-import com.pathplanner.lib.auto.AutoBuilder;
-import com.pathplanner.lib.config.RobotConfig; 
-
 public class RobotContainer {
+  private static final double LOOP_PERIOD_SECONDS = TimedRobot.DEFAULT_PERIOD;
 
   // Driver controller
   private final Gamepad m_controller = new Gamepad(0);
@@ -31,6 +35,19 @@ public class RobotContainer {
   private final Drivetrain m_swerve = new Drivetrain(m_gyro::getRotation2d, new Pose2d());
   // private final SimDrivetrain m_simSwerve = new SimDrivetrain(new Pose2d());
 
+  // Starting gains for path following; tune on this chassis.
+  private final FollowPathV2.Builder m_bline = new FollowPathV2.Builder(
+      DriveType.SWERVE,
+      m_swerve,
+      m_swerve::getPose,
+      m_swerve::resetOdometry,
+      m_swerve::getChassisVelocities,
+      velocities -> m_swerve.driveRobotRelative(velocities, LOOP_PERIOD_SECONDS),
+      new PIDController(1.125, 0.0, 0.0, LOOP_PERIOD_SECONDS),
+      new PIDController(2.0, 0.0, 0.0, LOOP_PERIOD_SECONDS),
+      new PIDController(0.1, 0.0, 0.0, LOOP_PERIOD_SECONDS));
+  private final Selectable<Command> m_autoChooser = new Selectable<>();
+
   // Slew rate limiters to make joystick inputs more gentle; 1/3 sec from 0 to 1.
   private final SlewRateLimiter m_xSlewLimiter = new SlewRateLimiter(20);
   private final SlewRateLimiter m_ySlewLimiter = new SlewRateLimiter(20);
@@ -40,6 +57,7 @@ public class RobotContainer {
   public RobotContainer() {
     configureBindings();
     configureDefaultCommands();
+    configureAutonomous();
   }
 
   private void configureBindings() {
@@ -59,6 +77,11 @@ public class RobotContainer {
     m_swerve.setDefaultCommand(
         new RunCommand(
             () -> {
+              if (RobotState.isAutonomous()) {
+                m_swerve.stopModules();
+                return;
+              }
+
               // Get the x speed. We are inverting this because Xbox controllers return
               // negative values when we push forward.
               final var xSpeed =
@@ -79,19 +102,36 @@ public class RobotContainer {
                           MathUtil.applyDeadband(m_controller.getRightX(), 0.05))
                       * Drivetrain.kMaxAngularSpeed;
 
-              // Command the drivetrain. 0.02 is the nominal TimedRobot loop period (20 ms).
               // Only used for DT tuning/netowrk table input // m_swerve.drive(manXSpeed.get(), manYSpeed.get(), manRotSpeed.get(), true, 0.02);
-              m_swerve.drive(xSpeed, ySpeed, rot, true, 0.02);
+              m_swerve.drive(xSpeed, ySpeed, rot, true, LOOP_PERIOD_SECONDS);
 
               // m_simSwerve.drive(xSpeed, ySpeed, rot, true, 0.02);
             },
             m_swerve));
   }
 
-  /** Replace this with your real autonomous routine later. */
+  private void configureAutonomous() {
+    m_autoChooser.addDefault("Do Nothing", null);
+    addBLineAuto("BLine: Straight Test", "straight-test");
+    Tunables.publish("Auto Chooser", m_autoChooser);
+  }
+
+  // Register complete, standalone autos here. Reset odometry only on the first path of a sequence.
+  private void addBLineAuto(String label, String pathName) {
+    try {
+      Path path = new Path(pathName);
+      if (!path.isValid()) {
+        throw new IllegalArgumentException("Path is not executable");
+      }
+      m_autoChooser.add(label, m_bline.build(path).withPoseReset());
+    } catch (IllegalArgumentException exception) {
+      DriverStationErrors.reportError(
+          "Skipping BLine auto '" + pathName + "': " + exception.getMessage(), false);
+    }
+  }
+
   public Command getAutonomousCommand() {
-    // e.g. return Autos.exampleAuto(m_swerve);
-    return null;
+    return m_autoChooser.getSelected();
   }
 
   // Optional: expose drivetrain / controller if you need them elsewhere

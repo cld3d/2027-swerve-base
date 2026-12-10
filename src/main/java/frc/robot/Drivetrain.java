@@ -121,9 +121,12 @@ public class Drivetrain extends SubsystemBase {
             chassisVelocities = chassisVelocities.toRobotRelative(m_gyroSupplier.get());
         }
 
+        driveRobotRelative(chassisVelocities, periodSeconds);
+    }
+
+    /** Applies a robot-relative velocity request in m/s and rad/s. */
+    public void driveRobotRelative(ChassisVelocities chassisVelocities, double periodSeconds) {
         chassisVelocities = chassisVelocities.discretize(periodSeconds);
-
-
         // Prevent over-speed by scaling wheel speeds to the configured maximum
         var velocities = SwerveDriveKinematics.desaturateWheelVelocities(m_kinematics.toWheelVelocities(chassisVelocities), SwerveConstants.TOP_SPEED_METERS_PER_SEC);
 
@@ -188,7 +191,7 @@ public class Drivetrain extends SubsystemBase {
     }
 
     /**
-     * Gets current chassis speeds
+     * Gets measured robot-relative chassis velocities in m/s and rad/s.
      */
     public ChassisVelocities getChassisVelocities() {
         return m_kinematics.toChassisVelocities(

@@ -1,0 +1,28 @@
+{
+  "constraints": {
+    "max_velocity_meters_per_sec": [
+      { "value": 0.5, "start_ordinal": 0, "end_ordinal": 1 }
+    ],
+    "max_acceleration_meters_per_sec2": [
+      { "value": 0.75, "start_ordinal": 0, "end_ordinal": 1 }
+    ],
+    "max_velocity_deg_per_sec": [
+      { "value": 45.0, "start_ordinal": 0, "end_ordinal": 1 }
+    ],
+    "max_acceleration_deg_per_sec2": [
+      { "value": 90.0, "start_ordinal": 0, "end_ordinal": 1 }
+    ]
+  },
+  "path_elements": [
+    {
+      "type": "waypoint",
+      "translation_target": { "x_meters": 1.0, "y_meters": 1.0 },
+      "rotation_target": { "rotation_radians": 0.0 }
+    },
+    {
+      "type": "waypoint",
+      "translation_target": { "x_meters": 2.0, "y_meters": 1.0 },
+      "rotation_target": { "rotation_radians": 0.0 }
+    }
+  ]
+}
