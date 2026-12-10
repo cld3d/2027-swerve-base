@@ -101,6 +101,7 @@ public final class SwerveConstants {
         public static final boolean BACK_RIGHT_AZIMUTH_ENCODER_INVERTED = false;
         
         // Selected encoder type
+        
         public static final EncoderType ENCODER_SELECTED = EncoderType.THRIFTY_10PIN_ENCODER;
         public static final double ENCODER_TICKS_PER_ROTATION = 4096;
     }
@@ -109,7 +110,7 @@ public final class SwerveConstants {
     public static final class GyroConstants {
         public static final GyroType GYRO_TYPE = GyroType.PIGEON2; //Changed from systemcore 
         public static final Boolean GYRO_INVERTED = false;
-        public static final Object[] GYRO_PARAMS = new Object[] {}; // No parameters needed for NavX
+        public static final Object[] GYRO_PARAMS = new Object[] {9}; // No parameters needed for NavX
 
     }
 }

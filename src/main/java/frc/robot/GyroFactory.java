@@ -1,11 +1,13 @@
 package frc.robot;
 
-// import com.ctre.phoenix6.hardware.Pigeon2;
+import com.ctre.phoenix6.CANBus;
+import com.ctre.phoenix6.hardware.Pigeon2;
 
 import org.wpilib.math.geometry.Rotation2d;
 
 import frc.robot.generated.SwerveConstants.GyroType;
 
+import org.wpilib.hardware.bus.CANPort;
 import org.wpilib.hardware.imu.OnboardIMU;
 import org.wpilib.hardware.imu.OnboardIMU.MountOrientation;
 
@@ -28,14 +30,14 @@ public class GyroFactory {
       //   return ahrs::getRotation2d;
       // }
 
-      // case PIGEON2 -> {
-      //   // Check if parameters are provided, otherwise use defaults
-      //   int canID =
-      //       params.length > 0 && params[0] instanceof Integer ? (Integer) params[0] : 1; // Default CAN ID
+      case PIGEON2 -> {
+        // Check if parameters are provided, otherwise use defaults
+        int canID =
+            params.length > 0 && params[0] instanceof Integer ? (Integer) params[0] : 1; // Default CAN ID
 
-      //   Pigeon2 pigeon = new Pigeon2(canID);
-      //   return pigeon::getRotation2d;
-      // }
+        Pigeon2 pigeon = new Pigeon2(canID, new CANBus(CANPort.CAN_S0));
+        return pigeon::getRotation2d;
+      }
 
       case SYSTEMCORE -> {  
         OnboardIMU onboardIMU = new OnboardIMU(MountOrientation.FLAT);

@@ -5,8 +5,6 @@
 package frc.robot;
 
 import com.thrifty.nova.*;
-import com.pathplanner.lib.auto.AutoBuilder;
-import com.pathplanner.lib.config.RobotConfig;
 import com.thrifty.core.MotorConfigBatch;
 import com.thrifty.core.MotorControl;
 import com.thrifty.core.Motor.AbsoluteEncoderType;
@@ -26,8 +24,6 @@ import org.wpilib.math.kinematics.SwerveModuleVelocity;
 import org.wpilib.hardware.rotation.AnalogEncoder;
 import org.wpilib.networktables.NetworkTable;
 import org.wpilib.networktables.NetworkTableInstance;
-import org.wpilib.tunable.TunableDouble;
-import org.wpilib.tunable.Tunables;
 
 import frc.robot.generated.SwerveConstants;
 import frc.robot.generated.SwerveConstants.ModuleConstants;
