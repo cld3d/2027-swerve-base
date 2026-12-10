@@ -63,9 +63,10 @@ public class RobotContainer {
 
   private void configureDefaultCommands() {
     // Default drive command: run every scheduler cycle in teleop
-    m_swerve.setDefaultCommand(
-        new RunCommand(
-            () -> {
+    // Reset the slew limiters on every (re)entry, not just teleop init, so a
+    // command interrupting the default drive mid-teleop can't cause a jump.
+    var defaultDrive = new RunCommand(
+        () -> {
               if (RobotState.isAutonomous()) {
                 m_swerve.stopModules();
                 return;
@@ -96,7 +97,14 @@ public class RobotContainer {
 
               // m_simSwerve.drive(xSpeed, ySpeed, rot, true, 0.02);
             },
-            m_swerve));
+            m_swerve) {
+          @Override
+          public void initialize() {
+            super.initialize();
+            resetDriveSlewLimiters();
+          }
+        };
+    m_swerve.setDefaultCommand(defaultDrive);
   }
 
   private void configureAutonomous() {
