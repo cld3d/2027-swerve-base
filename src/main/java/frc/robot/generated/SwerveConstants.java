@@ -64,7 +64,7 @@ public final class SwerveConstants {
         public static final int FRONT_LEFT_SWERVE_BUS_ID = 0; // Drive and Az motor need to be on same bus
         public static final int FRONT_LEFT_DRIVE_MOTOR_ID = 7;//8
         public static final int FRONT_LEFT_AZIMUTH_MOTOR_ID = 8;//7
-        public static final int FRONT_LEFT_ENCODER_PORT = 0; // roboRIO/SystemCore analog input (Thrifty absolute encoder)
+        public static final int FRONT_LEFT_ENCODER_PORT = 1; //0 // roboRIO/SystemCore analog input (Thrifty absolute encoder)
         public static final double FRONT_LEFT_ENCODER_OFFSET = 0.386475; // Encoder offset in ROTATIONS
         public static final boolean FRONT_LEFT_DRIVE_MOTOR_INVERTED = false;
         public static final boolean FRONT_LEFT_AZIMUTH_MOTOR_INVERTED = false;
@@ -74,7 +74,7 @@ public final class SwerveConstants {
         public static final int FRONT_RIGHT_SWERVE_BUS_ID = 0; // Drive and Az motor need to be on same bus
         public static final int FRONT_RIGHT_DRIVE_MOTOR_ID = 2;
         public static final int FRONT_RIGHT_AZIMUTH_MOTOR_ID = 1;
-        public static final int FRONT_RIGHT_ENCODER_PORT = 1; // roboRIO/SystemCore analog input (Thrifty absolute encoder)
+        public static final int FRONT_RIGHT_ENCODER_PORT = 0; //1 // roboRIO/SystemCore analog input (Thrifty absolute encoder)
         public static final double FRONT_RIGHT_ENCODER_OFFSET = 0.878693; // Encoder offset in ROTATIONS
         public static final boolean FRONT_RIGHT_DRIVE_MOTOR_INVERTED = true; //-cf flip with dt retuning
         public static final boolean FRONT_RIGHT_AZIMUTH_MOTOR_INVERTED = false;
@@ -107,7 +107,7 @@ public final class SwerveConstants {
     
     // Gyro constants
     public static final class GyroConstants {
-        public static final GyroType GYRO_TYPE = GyroType.SYSTEMCORE;
+        public static final GyroType GYRO_TYPE = GyroType.PIGEON2; //Changed from systemcore 
         public static final Boolean GYRO_INVERTED = false;
         public static final Object[] GYRO_PARAMS = new Object[] {}; // No parameters needed for NavX
 

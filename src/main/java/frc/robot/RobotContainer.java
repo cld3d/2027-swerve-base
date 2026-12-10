@@ -48,6 +48,7 @@ public class RobotContainer {
     //     .whileTrue(new SomeCommand(m_swerve));
   }
 
+  //Only used for DT testing with network table input
   private final TunableDouble manXSpeed = Tunables.addDouble("Man DT X Speed", 0.0);
   private final TunableDouble manYSpeed = Tunables.addDouble("Man DT Y Speed", 0.0);
   private final TunableDouble manRotSpeed = Tunables.addDouble("Man DT ROT Speed", 0.0);
@@ -79,24 +80,12 @@ public class RobotContainer {
                       * Drivetrain.kMaxAngularSpeed;
 
               // Command the drivetrain. 0.02 is the nominal TimedRobot loop period (20 ms).
-              m_swerve.drive(manXSpeed.get(), manYSpeed.get(), manRotSpeed.get(), true, 0.02);
-//              m_swerve.drive(xSpeed, ySpeed, rot, true, 0.02);
+              // Only used for DT tuning/netowrk table input // m_swerve.drive(manXSpeed.get(), manYSpeed.get(), manRotSpeed.get(), true, 0.02);
+              m_swerve.drive(xSpeed, ySpeed, rot, true, 0.02);
 
               // m_simSwerve.drive(xSpeed, ySpeed, rot, true, 0.02);
             },
             m_swerve));
-  }
-
-  private double tempSetAngle(){
-    if (m_controller.getDpadDownButton()){
-      return 0;
-    } else if (m_controller.getDpadRightButton()){
-      return 90;
-    } else if (m_controller.getDpadUpButton()){
-      return 180;
-    } else {
-      return 270;
-    }
   }
 
   /** Replace this with your real autonomous routine later. */
