@@ -35,20 +35,9 @@ public class RobotContainer {
   private final Drivetrain m_swerve = new Drivetrain(m_gyro::getRotation2d, new Pose2d());
   // private final SimDrivetrain m_simSwerve = new SimDrivetrain(new Pose2d());
 
-  // Starting gains for path following; tune on this chassis.
-  private final FollowPathV2.Builder m_bline = new FollowPathV2.Builder(
-      DriveType.SWERVE,
-      m_swerve,
-      m_swerve::getPose,
-      m_swerve::resetOdometry,
-      m_swerve::getChassisVelocities,
-      velocities -> m_swerve.driveRobotRelative(velocities, LOOP_PERIOD_SECONDS),
-      new PIDController(1.125, 0.0, 0.0, LOOP_PERIOD_SECONDS),
-      new PIDController(2.0, 0.0, 0.0, LOOP_PERIOD_SECONDS),
-      new PIDController(0.1, 0.0, 0.0, LOOP_PERIOD_SECONDS));
   private final Selectable<Command> m_autoChooser = new Selectable<>();
 
-  // Slew rate limiters to make joystick inputs more gentle; 1/3 sec from 0 to 1.
+  // Slew rate limiters take 50 ms to ramp joystick inputs from 0 to 1.
   private final SlewRateLimiter m_xSlewLimiter = new SlewRateLimiter(20);
   private final SlewRateLimiter m_ySlewLimiter = new SlewRateLimiter(20);
   private final SlewRateLimiter m_rotSlewLimiter = new SlewRateLimiter(20);
@@ -123,11 +112,34 @@ public class RobotContainer {
       if (!path.isValid()) {
         throw new IllegalArgumentException("Path is not executable");
       }
-      m_autoChooser.add(label, m_bline.build(path).withPoseReset());
-    } catch (IllegalArgumentException exception) {
+
+      // Starting gains for path following; tune on this chassis.
+      var follower = new FollowPathV2.Builder(
+          DriveType.SWERVE,
+          m_swerve,
+          m_swerve::getPose,
+          m_swerve::resetOdometry,
+          m_swerve::getChassisVelocities,
+          velocities -> m_swerve.driveRobotRelative(velocities, LOOP_PERIOD_SECONDS),
+          new PIDController(1.125, 0.0, 0.0, LOOP_PERIOD_SECONDS),
+          new PIDController(2.0, 0.0, 0.0, LOOP_PERIOD_SECONDS),
+          new PIDController(0.1, 0.0, 0.0, LOOP_PERIOD_SECONDS))
+          // Uses BLine's 16.54 m by 8.07 m practice-field defaults.
+          // Verify the dimensions and rotational symmetry before using competition paths.
+          .withDefaultShouldFlip()
+          .build(path)
+          .withPoseReset();
+      m_autoChooser.add(label, follower);
+    } catch (RuntimeException | LinkageError exception) {
       DriverStationErrors.reportError(
-          "Skipping BLine auto '" + pathName + "': " + exception.getMessage(), false);
+          "Skipping BLine auto '" + pathName + "': " + exception, exception.getStackTrace());
     }
+  }
+
+  void resetDriveSlewLimiters() {
+    m_xSlewLimiter.reset(0.0);
+    m_ySlewLimiter.reset(0.0);
+    m_rotSlewLimiter.reset(0.0);
   }
 
   public Command getAutonomousCommand() {
